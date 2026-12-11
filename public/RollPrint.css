@@ -1,0 +1,81 @@
+/* 80MM ROLL PRINTING */
+@media print {
+      @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    body.roll-print-mode {
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.roll-print-mode .bill-card {
+        width: 80mm !important;
+        max-width: 80mm !important;
+        min-width: 0 !important;
+
+        margin: 0 !important;
+        padding: 3mm !important;
+
+        box-sizing: border-box !important;
+        box-shadow: none !important;
+        border: none !important;
+
+        height: auto !important;
+    }
+
+        body.roll-print-mode .invoice-table,
+    body.roll-print-mode .billing-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+    }
+
+    body.roll-print-mode .invoice-table th,
+    body.roll-print-mode .invoice-table td,
+    body.roll-print-mode .billing-table th,
+    body.roll-print-mode .billing-table td {
+        padding: 3px 2px !important;
+        font-size: 9px !important;
+        overflow-wrap: break-word !important;
+        word-wrap: break-word !important;
+        box-sizing: border-box !important;
+    }
+
+    body.roll-print-mode .table-wrapper {
+        width: 100% !important;
+        overflow: visible !important;
+    }
+    body.roll-print-mode * {
+    visibility: hidden !important;
+    }
+    body.roll-print-mode .bill-card,
+    body.roll-print-mode .bill-card * {
+        visibility: visible !important;
+    }
+    body.roll-print-mode .bill-card {
+    position: absolute !important;
+
+    left: 50% !important;
+    top: 0 !important;
+    transform: translateX(-50%) !important;
+
+    width: 80mm !important;
+    max-width: 80mm !important;
+    min-width: 0 !important;
+
+    margin: 0 !important;
+    padding: 3mm !important;
+
+    box-sizing: border-box !important;
+    height: auto !important;
+    box-shadow: none !important;
+    border: none !important;
+
+} 
+}
+

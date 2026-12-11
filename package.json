@@ -12,7 +12,16 @@
     "dotenv": "^18.0.10",
     "ejs": "^3.1.10",
     "express": "^5.1.0",
-    "express-session": "^1.19.0",
-    "mysql2": "^3.14.0"
-  }
+    "express-session": "^1.19.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pradipdongare8287/Billing-Software-JS-JENS-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/pradipdongare8287/Billing-Software-JS-JENS-/issues"
+  },
+  "homepage": "https://github.com/pradipdongare8287/Billing-Software-JS-JENS-#readme"
 }

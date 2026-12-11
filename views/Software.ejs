@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JS JEANS POINT BILLING</title>
     <link rel="stylesheet" href="/Software.css">
+    <!-- <link rel="stylesheet" href="/RollPrint.css"> -->
+    
 </head>
 <body>
 
@@ -132,31 +134,49 @@
 </button>
 
 
-    <h2>प्रॉडक्ट व्यवस्थापन</h2>
-    <form id="masterProductForm">
-        <div class="form-group">
-            <label>प्रॉडक्टचे नाव</label>
-            <input type="text" id="masterProductName"
-                   placeholder="प्रॉडक्टचे नाव टाका" required>
+    
+<h2>प्रॉडक्ट व्यवस्थापन</h2>
+
+<form id="masterProductForm">
+
+    <div class="form-group">
+        <label>प्रॉडक्टचे नाव</label>
+        <input type="text" id="masterProductName"
+               placeholder="प्रॉडक्टचे नाव टाका" required>
+    </div>
+
+    <h3>साईज, किंमत आणि स्टॉक</h3>
+
+    <div id="sizePriceContainer">
+
+        <div class="size-price-row">
+
+            <input type="text" class="productSize"
+                   placeholder="साईज (M, L, 32)" required>
+
+            <input type="number" class="productPrice"
+                   placeholder="किंमत ₹" min="0.01"
+                   step="0.01" required>
+
+            <input type="number" class="productStock"
+                   placeholder="स्टॉक संख्या" min="0"
+                   step="1" required>
+
         </div>
-        <h3>साईज आणि किंमत</h3>
-        <div id="sizePriceContainer">
-            <div class="size-price-row">
-                <input type="text" class="productSize"
-                       placeholder="साईज (M, L, 32)" required>
-                <input type="number" class="productPrice"
-                       placeholder="किंमत ₹" min="0.01"
-                       step="0.01" required>
-            </div>
-        </div>
-        <button type="button" id="addSizeBtn"
-                class="btn btn-secondary">
-            + आणखी साईज जोडा
-        </button>
-        <button type="submit" class="btn btn-primary">
-            प्रॉडक्ट सेव्ह करा
-        </button>
-    </form>
+
+    </div>
+
+    <button type="button" id="addSizeBtn"
+            class="btn btn-secondary">
+        + आणखी साईज जोडा
+    </button>
+
+    <button type="submit" class="btn btn-primary">
+        प्रॉडक्ट सेव्ह करा
+    </button>
+
+</form>
+
     
 <a href="/delete-products" style="
     display:inline-block;
@@ -241,9 +261,26 @@
         लॉगआउट करा
     </button>
     </a>
-    <button type="button" style="background-color:rgb(12, 95, 16);color:white"  id="downloadExcelBtn" class="btn btn-primary" onclick="return confirm('आजचा बिल रेकॉर्ड download करायचा का ')">
-            बिलांचा इतिहास एक्सेलमध्ये डाउनलोड Excel फाईल मध्ये आजचा सगळा
-    </button>
+    <button type="button"
+    id="downloadExcelBtn"
+    class="btn"
+    style="
+        background: linear-gradient(135deg, #198754, #0c5f10);
+        color: white;
+        padding: 11px 22px;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 3px 8px rgba(12, 95, 16, 0.25);
+        transition: all 0.3s ease;
+    "
+    onclick="return confirm('आजचा बिल रेकॉर्ड Excel मध्ये डाउनलोड करायचा का?')">
+
+    📥 आजची बिल हिस्ट्री एक्सेलमध्ये डाउनलोड करा
+
+</button>
 
     <input type="file" id="backupFile"
            accept=".json,application/json" hidden>
@@ -369,12 +406,13 @@
         <p>
             Cash Amount:
             <input
-                type="number"
+                style="border:none;"
+                type="tel"
                 id="cashAmount"
                 value="0"
                 min="0"
                 step="0.01"
-                placeholder="Enter Cash Amount"
+                placeholder=""
             >
         </p>
 
@@ -398,7 +436,7 @@
 </div>
 
 
-    <div class="signature">
+    <div style="margin-top:30px;text-align:left;" class="signature">
         <p>जेएस जीन्स पॉइंट तर्फे</p>
         <br><br>
         <p>अधिकृत स्वाक्षरी</p>
@@ -416,7 +454,12 @@
     <!-- बटणे -->
     <div class="bill-actions no-print">
         <button type="button" class="btn btn-success"
-                id="printBtn">🖨 बिल प्रिंट करा</button>
+                id="printBtn">🖨 बिल प्रिंट करा
+        </button>
+        <button type="button" class="btn btn-primary"
+        id="rollPrintBtn">🧾 Roll Print (80mm)
+        </button>
+                
 
         <button type="button" id="saveBillBtn" class="save_bill_buttton">
             बिल सेव्ह करा
@@ -441,6 +484,8 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+ <!-- <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script> -->
 <script src="/js/billing.js"></script>
 
 <script src="script.js"></script>

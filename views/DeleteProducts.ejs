@@ -224,9 +224,15 @@ function displayProducts() {
 
             priceText.textContent = "Price: ₹" + Number(item.price).toFixed(2);
 
+            const stockText = document.createElement("span");
+
+            stockText.textContent = "Stock: " + (item.stock ?? 0);
+
             row.appendChild(sizeText);
 
             row.appendChild(priceText);
+
+            row.appendChild(stockText);
 
             card.appendChild(row);
 
@@ -242,11 +248,8 @@ function displayProducts() {
 
         deleteBtn.addEventListener("click", function() {
 
-            const confirmDelete = confirm(
-                "Are you sure you want to delete " + product.name + "?"
-            );
+            
 
-            if (!confirmDelete) return;
 
             const latestData = JSON.parse(
                 localStorage.getItem(STORAGE_KEY)
@@ -265,7 +268,7 @@ function displayProducts() {
 
             displayProducts();
 
-            alert("Product deleted successfully!");
+            
 
         });
 

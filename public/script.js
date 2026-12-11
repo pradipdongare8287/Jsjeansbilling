@@ -59,6 +59,7 @@ function escapeHTML(value) {
 // LOAD DATA
 // =================================
 
+
 function loadData() {
 
     try {
@@ -67,22 +68,28 @@ function loadData() {
 
         if (data) {
 
+            // LOAD SAVED PRODUCTS
             savedProducts = Array.isArray(data.products)
                 ? data.products
                 : [];
 
-            billProducts = Array.isArray(data.billProducts)
-                ? data.billProducts
-                : [];
+            // CLEAR PREVIOUS RUNNING BILL
+            billProducts = [];
 
+            // LOAD OLD BILL HISTORY
             billHistory = Array.isArray(data.billHistory)
                 ? data.billHistory
                 : [];
 
-            savedBillSignature =
-                typeof data.savedBillSignature === "string"
-                    ? data.savedBillSignature
-                    : "";
+            // CLEAR PREVIOUS BILL SIGNATURE
+            savedBillSignature = "";
+
+        } else {
+
+            savedProducts = [];
+            billProducts = [];
+            billHistory = [];
+            savedBillSignature = "";
 
         }
 
@@ -90,9 +97,15 @@ function loadData() {
 
         console.error("Data loading error:", error);
 
+        savedProducts = [];
+        billProducts = [];
+        billHistory = [];
+        savedBillSignature = "";
+
     }
 
 }
+
 
 
 // =================================
@@ -133,60 +146,30 @@ function createBillSignature() {
 // ADD SIZE ROW
 // =================================
 
-function addSizeRow(size = "", price = "") {
+
+function addSizeRow() {
 
     const row = document.createElement("div");
 
     row.className = "size-price-row";
 
     row.innerHTML = `
+        <input type="text" class="productSize"
+               placeholder="साईज (M, L, 32)" required>
 
-        <input
-            type="text"
-            class="productSize"
-            placeholder="Size (e.g. 30)"
-            value="${escapeHTML(size)}"
-            required
-        >
+        <input type="number" class="productPrice"
+               placeholder="किंमत ₹" min="0.01"
+               step="0.01" required>
 
-        <input
-            type="number"
-            class="productPrice"
-            placeholder="Price"
-            min="1"
-            step="0.01"
-            value="${escapeHTML(price)}"
-            required
-        >
-
-        <button
-            type="button"
-            class="btn btn-danger removeSizeBtn"
-        >
-            Remove
-        </button>
-
+        <input type="number" class="productStock"
+               placeholder="स्टॉक संख्या" min="0"
+               step="1" required>
     `;
-
-
-    row.querySelector(".removeSizeBtn").addEventListener("click", function() {
-
-        if (sizePriceContainer.querySelectorAll(".size-price-row").length > 1) {
-
-            row.remove();
-
-        } else {
-
-            alert("At least one size is required!");
-
-        }
-
-    });
-
 
     sizePriceContainer.appendChild(row);
 
 }
+
 
 
 // =================================
@@ -204,21 +187,24 @@ addSizeBtn.addEventListener("click", function() {
 // SAVE PRODUCT + ADD EXISTING SIZE
 // =================================
 
+
+addSizeBtn.addEventListener("click", function() {
+
+    addSizeRow();
+
+});
+
+
 masterProductForm.addEventListener("submit", function(e) {
 
     e.preventDefault();
 
     const name = document.getElementById("masterProductName").value.trim();
 
-
     if (!name) {
-
         alert("Enter product name!");
-
         return;
-
     }
-
 
     const rows = sizePriceContainer.querySelectorAll(".size-price-row");
 
@@ -226,39 +212,39 @@ masterProductForm.addEventListener("submit", function(e) {
 
     const usedSizes = new Set();
 
-
     for (const row of rows) {
 
         const size = row.querySelector(".productSize").value.trim();
 
         const price = Number(row.querySelector(".productPrice").value);
 
+        const stockInput = row.querySelector(".productStock");
+        const stock = Number(stockInput.value);
 
-        if (!size || !Number.isFinite(price) || price <= 0) {
-
-            alert("Enter valid size and price!");
-
+        if (
+            !size ||
+            !Number.isFinite(price) ||
+            price <= 0 ||
+            stockInput.value.trim() === "" ||
+            !Number.isInteger(stock) ||
+            stock < 0
+        ) {
+            alert("Enter valid size, price and stock!");
             return;
-
         }
-
 
         if (usedSizes.has(size.toLowerCase())) {
-
             alert("Duplicate size found in this form!");
-
             return;
-
         }
 
-
         usedSizes.add(size.toLowerCase());
-
 
         newSizes.push({
 
             size: size,
-            price: price
+            price: price,
+            stock: stock
 
         });
 
@@ -285,7 +271,6 @@ masterProductForm.addEventListener("submit", function(e) {
                 s => s.size.toLowerCase() === newSize.size.toLowerCase()
 
             );
-
 
             if (alreadyExists) {
 
@@ -336,6 +321,7 @@ masterProductForm.addEventListener("submit", function(e) {
 });
 
 
+
 // =================================
 // DISPLAY PRODUCTS
 // =================================
@@ -366,32 +352,23 @@ function displayProducts() {
 // PRODUCT SELECTION
 // =================================
 
+
 productSelect.addEventListener("change", function() {
 
     const product = savedProducts.find(
-
         p => p.id === this.value
-
     );
 
-
     sizeSelect.innerHTML = `
-
         <option value="">Select Size</option>
-
     `;
 
     productRate.value = "";
 
-
     if (!product) {
-
         sizeSelect.disabled = true;
-
         return;
-
     }
-
 
     product.sizes.forEach(item => {
 
@@ -399,17 +376,18 @@ productSelect.addEventListener("change", function() {
 
         option.value = item.size;
 
-        option.textContent = item.size;
+        option.textContent =
+            item.size +
+            " | ₹" + Number(item.price).toFixed(2) +
+            " | Stock: " + (item.stock ?? 0);
 
         sizeSelect.appendChild(option);
 
     });
 
-
     sizeSelect.disabled = false;
 
 });
-
 
 // =================================
 // SIZE SELECTION
@@ -486,15 +464,17 @@ productForm.addEventListener("submit", function(e) {
 
     billProducts.push({
 
-        name: product.name,
+    productId: product.id,
 
-        size: size,
+    name: product.name,
 
-        rate: rate,
+    size: size,
 
-        qty: qty
+    rate: rate,
 
-    });
+    qty: qty
+
+});
 
 
     // BILL MADHYE BADAL ZALA
@@ -718,6 +698,56 @@ document.getElementById("printBtn").addEventListener("click", function() {
 });
 
 
+// =================================
+// 80MM ROLL PRINT SYSTEM
+// =================================
+
+
+document.getElementById("rollPrintBtn").addEventListener("click", function() {
+
+    const selectedPaymentMode = document.getElementById("paymentMode").value;
+
+    if (!selectedPaymentMode) {
+        alert("Please select Payment Mode before printing bill!");
+        return;
+    }
+
+    if (saveCurrentBill()) {
+
+        const rollCSS = document.createElement("link");
+
+        rollCSS.rel = "stylesheet";
+        rollCSS.href = "/RollPrint.css";
+
+        document.body.classList.add("roll-print-mode");
+
+        rollCSS.onload = function() {
+
+            window.addEventListener("afterprint", function() {
+
+                document.body.classList.remove("roll-print-mode");
+                rollCSS.remove();
+
+                billProducts = [];
+                currentBillNumber = "BILL-" + Date.now();
+                savedBillSignature = "";
+
+                document.getElementById("paymentMode").value = "";
+
+                saveData();
+                displayBill();
+
+            }, { once: true });
+
+            window.print();
+        };
+
+        document.head.appendChild(rollCSS);
+    }
+
+});
+
+
 
 
 // =================================
@@ -762,6 +792,7 @@ document.getElementById("resetBtn").addEventListener("click", function() {
 
 
 
+
 function saveCurrentBill() {
 
     // CHECK EMPTY BILL
@@ -801,27 +832,123 @@ function saveCurrentBill() {
         return false;
     }
 
+
+    // CHECK PRODUCT STOCK
+    const stockRequirements = new Map();
+
+    for (const item of billProducts) {
+
+        const product = savedProducts.find(p =>
+            p.id === item.productId
+        );
+
+        if (!product) {
+            alert("Product not found: " + item.name);
+            return false;
+        }
+
+        const selectedSize = product.sizes.find(s =>
+            s.size.toLowerCase() === item.size.toLowerCase()
+        );
+
+        if (!selectedSize) {
+            alert("Size not found: " + item.size);
+            return false;
+        }
+
+        const key = product.id + "_" + selectedSize.size;
+
+        const current = stockRequirements.get(key);
+
+        if (current) {
+            current.qty += Number(item.qty);
+        } else {
+            stockRequirements.set(key, {
+                product: product,
+                size: selectedSize,
+                qty: Number(item.qty)
+            });
+        }
+
+    }
+
+
+    // VALIDATE AVAILABLE STOCK
+    for (const requirement of stockRequirements.values()) {
+
+        const availableStock = Number(requirement.size.stock ?? 0);
+
+        if (requirement.qty > availableStock) {
+
+            alert(
+                requirement.product.name +
+                " (" + requirement.size.size + ") मध्ये फक्त " +
+                availableStock + " Stock उपलब्ध आहे!"
+            );
+
+            return false;
+        }
+
+    }
+
+
+    // REDUCE STOCK
+    for (const requirement of stockRequirements.values()) {
+
+        requirement.size.stock -= requirement.qty;
+
+    }
+
+        // SAVE STOCK AFTER ORDER
+    const billProductsWithStock = billProducts.map(item => {
+
+        const product = savedProducts.find(p =>
+            p.id === item.productId
+        );
+
+        const selectedSize = product?.sizes.find(s =>
+            s.size.toLowerCase() === item.size.toLowerCase()
+        );
+
+        return {
+            ...item,
+            stockAfter: selectedSize ? selectedSize.stock : 0
+        };
+
+    });
+
+
     // CREATE BILL
     const bill = {
+
         billNumber: currentBillNumber,
+
         billDate: new Date().toISOString(),
-        products: JSON.parse(JSON.stringify(billProducts)),
+
+        products: JSON.parse(JSON.stringify(billProductsWithStock)),
+
         total: total,
 
         cashAmount: cash,
+
         remainingAmount: remaining,
+
         paymentMode: remaining > 0 ? selectedPaymentMode : "NONE"
+
     };
+
 
     // SAVE BILL IN HISTORY
     billHistory.push(bill);
 
-    // SHOW SAME BILL NUMBER ON PRINTED BILL
-const invoiceNumberElement = document.getElementById("invoiceNumber");
 
-if (invoiceNumberElement) {
-    invoiceNumberElement.textContent = bill.billNumber;
-}
+    // SHOW SAME BILL NUMBER ON PRINTED BILL
+    const invoiceNumberElement = document.getElementById("invoiceNumber");
+
+    if (invoiceNumberElement) {
+        invoiceNumberElement.textContent = bill.billNumber;
+    }
+
 
     // SAVE SIGNATURE
     savedBillSignature = currentSignature;
@@ -829,7 +956,9 @@ if (invoiceNumberElement) {
     saveData();
 
     return true;
+
 }
+
 
 
 // MANUAL SAVE BUTTON
@@ -998,298 +1127,554 @@ if (sizePriceContainer.children.length === 0) {
 // =================================
 
 
-downloadExcelBtn.addEventListener("click", function() {
+downloadExcelBtn.addEventListener("click", async function () {
 
-    // CHECK EXCEL LIBRARY
-    if (typeof XLSX === "undefined") {
-        alert("Excel library is not loaded!");
-        return;
-    }
+    try {
 
-    // GET TODAY'S DATE IN IST
-    const now = new Date();
-
-    const today = new Date(
-        now.toLocaleString("en-US", {
-            timeZone: "Asia/Kolkata"
-        })
-    );
-
-    const todayKey = [
-        today.getFullYear(),
-        String(today.getMonth() + 1).padStart(2, "0"),
-        String(today.getDate()).padStart(2, "0")
-    ].join("-");
-
-    // FILTER TODAY'S BILLS
-    const todayBills = billHistory.filter(bill => {
-
-        const rawDate = String(bill.billDate);
-        let billKey = "";
-
-        if (/^\d{4}-\d{2}-\d{2}/.test(rawDate)) {
-            billKey = rawDate.substring(0, 10);
+        // CHECK EXCELJS
+        if (typeof ExcelJS === "undefined") {
+            alert("ExcelJS library is not loaded!");
+            return;
         }
-        else {
-            const match = rawDate.match(
+
+        // TODAY DATE - IST
+        const now = new Date();
+
+        const today = new Date(
+            now.toLocaleString("en-US", {
+                timeZone: "Asia/Kolkata"
+            })
+        );
+
+        const todayKey =
+            today.getFullYear() + "-" +
+            String(today.getMonth() + 1).padStart(2, "0") + "-" +
+            String(today.getDate()).padStart(2, "0");
+
+
+        // GET BILL DATE KEY
+        function getBillDateKey(rawDate) {
+
+            const value = String(rawDate || "");
+
+            if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
+                return value.substring(0, 10);
+            }
+
+            const match = value.match(
                 /^(\d{1,2})\/(\d{1,2})\/(\d{4})/
             );
 
             if (match) {
-                billKey =
+                return (
                     match[3] + "-" +
                     match[2].padStart(2, "0") + "-" +
-                    match[1].padStart(2, "0");
+                    match[1].padStart(2, "0")
+                );
             }
+
+            return "";
         }
 
-        return billKey === todayKey;
-    });
 
-    // CHECK TODAY'S BILLS
-    if (todayBills.length === 0) {
-        alert("Today's bills are not available!");
-        return;
-    }
+        // CONVERT DATE TO IST EXCEL DATE
+        function getExcelDate(rawDate) {
 
-    const excelData = [];
+            const date = new Date(rawDate);
 
-    let totalProductSale = 0;
-    let totalCollectAmount = 0;
-    let totalCashAmount = 0;
-    let totalRemainingAmount = 0;
+            if (isNaN(date.getTime())) {
+                return "";
+            }
 
-    // ADD BILL PRODUCTS TO EXCEL
-    todayBills.forEach(bill => {
+            const parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: "Asia/Kolkata",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(date);
 
-        
-let cash = Number(bill.cashAmount) || 0;
-let remaining = Number(bill.remainingAmount) || 0;
+            const getPart = type =>
+                Number(parts.find(p => p.type === type)?.value || 0);
 
-// CHECK BILL PAYMENT TOTAL
-const billTotal = Number(bill.total) || 0;
+            return new Date(
+                getPart("year"),
+                getPart("month") - 1,
+                getPart("day"),
+                getPart("hour"),
+                getPart("minute"),
+                getPart("second")
+            );
+        }
 
-// OLD BILL OR INCORRECT PAYMENT DATA
-if (cash + remaining !== billTotal) {
 
-    if (bill.paymentMode === "CASH") {
-        cash = billTotal;
-        remaining = 0;
-    }
-    else {
-        cash = 0;
-        remaining = billTotal;
-    }
-}
+        // TODAY'S BILLS
+        const todayBills = billHistory.filter(bill =>
+            getBillDateKey(bill.billDate) === todayKey
+        );
 
-        const billTotalAmount = Number(bill.total) || 0;
+        if (todayBills.length === 0) {
+            alert("Today's bills are not available!");
+            return;
+        }
 
-        bill.products.forEach((product, productIndex) =>{
 
-            const qty = Number(product.qty);
-            const amount = Number(product.rate) * qty;
+        // CREATE WORKBOOK
+        const workbook = new ExcelJS.Workbook();
 
-            totalProductSale += qty;
+        workbook.creator = "JS JEANS";
+        workbook.subject = "Daily Sales Report";
+        workbook.title = "JS JEANS Daily Sales";
 
-            excelData.push({
 
-                "Bill No": bill.billNumber,
+        // CREATE SHEET
+        const worksheet = workbook.addWorksheet("Today's Sales");
 
-                "Bill Date": new Date(bill.billDate).toLocaleString("en-IN", {
-                    timeZone: "Asia/Kolkata",
-                    hour12: true
-                }),
 
-                "Cash Amount": productIndex === 0 ? cash : "",
+        // HEADERS
+        const headers = [
+            "Bill No",
+            "Bill Date",
+            "Cash Amount",
+            "Remaining Amount",
+            "Total Customer Payment",
+            "Remaining Payment Mode",
+            "Product Name",
+            "Size",
+            "Rate",
+            "Qty",
+            "Stock After Order",
+            "Total Amount",
+            "Bill Total"
+        ];
 
-                "Remaining Amount": productIndex === 0 ? remaining : "",
 
-                "Remaining Payment Mode": productIndex === 0 ? bill.paymentMode : "",
+        // COLUMN WIDTH
+        worksheet.columns = [
+            { width: 24 },
+            { width: 23 },
+            { width: 17 },
+            { width: 19 },
+            { width: 23 },
+            { width: 24 },
+            { width: 22 },
+            { width: 10 },
+            { width: 13 },
+            { width: 10 },
+            { width: 19 },
+            { width: 17 },
+            { width: 17 }
+        ];
 
-                "Product Name": product.name,
 
-                "Size": product.size,
+        // HEADER ROW
+        const headerRow = worksheet.addRow(headers);
 
-                "Qty": qty,
+        headerRow.height = 32;
 
-                "Total Amount": amount,
+        headerRow.eachCell(cell => {
 
-                "Bill Total": productIndex === 0 ? billTotalAmount : ""
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF17365D" }
+            };
 
-            });
+            cell.font = {
+                name: "Arial",
+                bold: true,
+                size: 11,
+                color: { argb: "FFFFFFFF" }
+            };
+
+            cell.alignment = {
+                horizontal: "center",
+                vertical: "middle",
+                wrapText: true
+            };
+
+            cell.border = {
+                bottom: {
+                    style: "medium",
+                    color: { argb: "FFFFFFFF" }
+                }
+            };
 
         });
 
-        totalCollectAmount += Number(bill.total);
-        totalCashAmount += cash;
-        totalRemainingAmount += remaining;
 
-    });
+        // BILL COLORS
+        const billColors = [
+            "FFE8F1FF",
+            "FFE8F5E9",
+            "FFFFF4D6"
+        ];
 
-    // ADD FINAL TOTAL ROW
-    excelData.push({
 
-        "Bill No": "",
+        let totalProductSale = 0;
+        let totalCollectAmount = 0;
+        let totalCashAmount = 0;
+        let totalRemainingAmount = 0;
 
-        "Bill Date": "",
 
-        "Cash Amount": totalCashAmount,
+        // BILL ROW GROUPS
+        const billRowGroups = [];
 
-        "Remaining Amount": totalRemainingAmount,
 
-        "Remaining Payment Mode": "",
+        // ADD BILL DATA
+        todayBills.forEach((bill, billIndex) => {
 
-        "Product Name": "TOTAL PRODUCT SALE",
+            let cash = Number(bill.cashAmount) || 0;
+            let remaining = Number(bill.remainingAmount) || 0;
 
-        "Size": "",
+            const billTotal = Number(bill.total) || 0;
 
-        "Qty": totalProductSale,
 
-        "Total Amount": totalCollectAmount
-        
+            // PAYMENT VALIDATION
+            if (Math.abs(cash + remaining - billTotal) > 0.001) {
 
-        
+                if (bill.paymentMode === "CASH") {
+                    cash = billTotal;
+                    remaining = 0;
+                } else {
+                    cash = 0;
+                    remaining = billTotal;
+                }
 
-    });
-
-    // CREATE EXCEL WORKBOOK
-    
-// CREATE EXCEL WORKBOOK
-const workbook = XLSX.utils.book_new();
-
-const worksheet = XLSX.utils.json_to_sheet(excelData);
-
-// GET EXCEL RANGE
-const range = XLSX.utils.decode_range(worksheet["!ref"]);
-
-// AUTOMATIC COLUMN WIDTH
-const columnWidths = [];
-
-for (let C = range.s.c; C <= range.e.c; C++) {
-
-    let maxLength = 0;
-
-    for (let R = range.s.r; R <= range.e.r; R++) {
-
-        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-
-        const cell = worksheet[cellAddress];
-
-        if (cell && cell.v !== undefined) {
-            maxLength = Math.max(maxLength, String(cell.v).length);
-        }
-    }
-
-    columnWidths.push({
-        wch: Math.min(Math.max(maxLength + 4, 12), 35)
-    });
-}
-
-worksheet["!cols"] = columnWidths;
-
-// APPLY CELL BORDERS AND ALIGNMENT
-for (let R = range.s.r; R <= range.e.r; R++) {
-
-    for (let C = range.s.c; C <= range.e.c; C++) {
-
-        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-
-        const cell = worksheet[cellAddress];
-
-        if (!cell) continue;
-
-        cell.s = {
-            border: {
-                top: { style: "thin", color: { rgb: "B7C9D6" } },
-                bottom: { style: "thin", color: { rgb: "B7C9D6" } },
-                left: { style: "thin", color: { rgb: "B7C9D6" } },
-                right: { style: "thin", color: { rgb: "B7C9D6" } }
-            },
-            alignment: {
-                vertical: "center",
-                horizontal: C === 0 || C === 1 || C === 4 || C === 5
-                    ? "center"
-                    : "left"
             }
+
+
+            const products = Array.isArray(bill.products)
+                ? bill.products
+                : [];
+
+
+            const billStartRow = worksheet.rowCount + 1;
+
+
+            // ADD PRODUCTS
+            products.forEach((product, index) => {
+
+                const qty = Number(product.qty) || 0;
+                const rate = Number(product.rate) || 0;
+
+                const amount = qty * rate;
+
+                totalProductSale += qty;
+
+
+                const row = worksheet.addRow([
+
+                    bill.billNumber || "",
+
+                    getExcelDate(bill.billDate),
+
+                    index === 0 ? cash : "",
+
+                    index === 0 ? remaining : "",
+
+                    index === 0 ? cash + remaining : "",
+
+                    index === 0 ? (bill.paymentMode || "") : "",
+
+                    product.name || "",
+
+                    product.size || "",
+
+                    rate,
+
+                    qty,
+
+                    product.stockAfter ?? "",
+
+                    amount,
+
+                    index === 0 ? billTotal : ""
+
+                ]);
+
+
+                row.height = 23;
+
+
+                // ALTERNATE BILL COLOR
+                const fillColor = billColors[billIndex % 3];
+
+
+                row.eachCell({ includeEmpty: true }, (cell, colNumber) => {
+
+                    cell.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: {
+                            argb: colNumber === 2
+                                ? "FFFFFFFF"
+                                : fillColor
+                        }
+                    };
+
+                    cell.font = {
+                        name: "Arial",
+                        size: 10,
+                        color: { argb: "FF263238" }
+                    };
+
+                    cell.alignment = {
+                        horizontal: "center",
+                        vertical: "middle"
+                    };
+
+                    cell.border = {
+                        top: {
+                            style: "thin",
+                            color: { argb: "FFD0D7DE" }
+                        },
+                        bottom: {
+                            style: "thin",
+                            color: { argb: "FFD0D7DE" }
+                        },
+                        left: {
+                            style: "thin",
+                            color: { argb: "FFD0D7DE" }
+                        },
+                        right: {
+                            style: "thin",
+                            color: { argb: "FFD0D7DE" }
+                        }
+                    };
+
+                });
+
+
+                // PAYMENT COLUMNS
+                [3, 4, 5].forEach(col => {
+
+                    const cell = row.getCell(col);
+
+                    cell.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FFEAF2F8" }
+                    };
+
+                });
+
+
+                // STOCK GREEN
+                const stockCell = row.getCell(11);
+
+                stockCell.fill = {
+                    type: "pattern",
+                    pattern: "solid",
+                    fgColor: { argb: "FFC6EFCE" }
+                };
+
+                stockCell.font = {
+                    bold: true,
+                    color: { argb: "FF006100" }
+                };
+
+
+                // BILL TOTAL GOLD
+                const billTotalCell = row.getCell(13);
+
+                if (billTotalCell.value !== null &&
+                    billTotalCell.value !== "") {
+
+                    billTotalCell.fill = {
+                        type: "pattern",
+                        pattern: "solid",
+                        fgColor: { argb: "FFFFF2CC" }
+                    };
+
+                    billTotalCell.font = {
+                        bold: true,
+                        color: { argb: "FF7F6000" }
+                    };
+
+                }
+
+
+                // CURRENCY FORMAT
+                [3, 4, 5, 9, 12, 13].forEach(col => {
+                    row.getCell(col).numFmt = '₹#,##0.00';
+                });
+
+
+                // DATE FORMAT
+                row.getCell(2).numFmt = "dd-mm-yyyy hh:mm AM/PM";
+
+            });
+
+
+            const billEndRow = worksheet.rowCount;
+
+            if (products.length > 0) {
+
+                billRowGroups.push({
+                    start: billStartRow,
+                    end: billEndRow
+                });
+
+            }
+
+
+            // BILL END BORDER
+            if (products.length > 0) {
+
+                for (let col = 1; col <= 13; col++) {
+
+                    worksheet.getRow(billEndRow).getCell(col).border = {
+                        bottom: {
+                            style: "medium",
+                            color: { argb: "FF536B85" }
+                        }
+                    };
+
+                }
+
+            }
+
+
+            // ONLY ONE SMALL EMPTY ROW AFTER EACH BILL
+            const blankRow = worksheet.addRow(
+                new Array(13).fill(null)
+            );
+
+            blankRow.height = 9;
+
+
+            totalCollectAmount += billTotal;
+            totalCashAmount += cash;
+            totalRemainingAmount += remaining;
+
+        });
+
+
+        // GRAND TOTAL ROW
+        const totalRow = worksheet.addRow([
+
+            "",
+            "",
+            totalCashAmount,
+            totalRemainingAmount,
+            totalCashAmount + totalRemainingAmount,
+            "",
+            "TOTAL PRODUCT SALE",
+            "",
+            "",
+            totalProductSale,
+            "",
+            totalCollectAmount,
+            totalCollectAmount
+
+        ]);
+
+
+        totalRow.height = 32;
+
+
+        // GRAND TOTAL DESIGN
+        totalRow.eachCell({ includeEmpty: true }, cell => {
+
+            cell.fill = {
+                type: "pattern",
+                pattern: "solid",
+                fgColor: { argb: "FF17365D" }
+            };
+
+            cell.font = {
+                name: "Arial",
+                bold: true,
+                size: 11,
+                color: { argb: "FFFFFFFF" }
+            };
+
+            cell.alignment = {
+                horizontal: "center",
+                vertical: "middle"
+            };
+
+            cell.border = {
+                top: {
+                    style: "medium",
+                    color: { argb: "FF0B2545" }
+                },
+                bottom: {
+                    style: "medium",
+                    color: { argb: "FF0B2545" }
+                }
+            };
+
+        });
+
+
+        // GRAND TOTAL CURRENCY
+        [3, 4, 5, 12, 13].forEach(col => {
+            totalRow.getCell(col).numFmt = '₹#,##0.00';
+        });
+
+
+        // FILTER - GRAND TOTAL EXCLUDED
+        const filterEndRow = totalRow.number - 1;
+
+        worksheet.autoFilter = {
+            from: "A1",
+            to: "M" + filterEndRow
         };
 
-        // HEADER ROW DESIGN
-        if (R === 0) {
-            cell.s.fill = {
-                patternType: "solid",
-                fgColor: { rgb: "17365D" }
-            };
 
-            cell.s.font = {
-                bold: true,
-                color: { rgb: "FFFFFF" },
-                sz: 11
-            };
+        // FREEZE HEADER
+        // worksheet.views = [
+        //     {
+        //         state: "frozen",
+        //         ySplit: 1
+        //     }
+        // ];
 
-            cell.s.alignment = {
-                horizontal: "center",
-                vertical: "center"
-            };
-        }
 
-        // TOTAL PRODUCT SALE ROW DESIGN
-        if (R === range.e.r) {
-            cell.s.fill = {
-                patternType: "solid",
-                fgColor: { rgb: "D9EAD3" }
-            };
+        // DOWNLOAD EXCEL
+        const buffer = await workbook.xlsx.writeBuffer();
 
-            cell.s.font = {
-                bold: true,
-                color: { rgb: "274E13" },
-                sz: 11
-            };
-        }
+        const blob = new Blob(
+            [buffer],
+            {
+                type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+        );
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            "JS_JEANS_TODAY_SALES_" +
+            todayKey +
+            ".xlsx";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        document.body.removeChild(link);
+
+        URL.revokeObjectURL(url);
+
+
+    } catch (error) {
+
+        console.error("Excel Export Error:", error);
+
+        alert("Excel Export Error: " + error.message);
+
     }
-}
-
-// HEADER AND TOTAL ROW HEIGHT
-worksheet["!rows"] = [
-    { hpt: 25 },
-    ...Array.from(
-        { length: Math.max(0, range.e.r - 1) },
-        () => ({ hpt: 22 })
-    ),
-    { hpt: 25 }
-];
-
-// AMOUNT FORMAT
-for (let R = 1; R <= range.e.r; R++) {
-
-    ["C", "D", "I"].forEach(col => {
-
-        const cell = worksheet[col + (R + 1)];
-
-        if (cell && typeof cell.v === "number") {
-            cell.z = '₹#,##0.00';
-        }
-    });
-}
-
-
-    // ADD SHEET
-    XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        "Today's Sales"
-    );
-
-    // EXCEL FILE NAME
-    const fileName =
-        "JS_JEANS_TODAY_SALES_" +
-        todayKey +
-        ".xlsx";
-
-    // DOWNLOAD EXCEL
-    XLSX.writeFile(workbook, fileName);
 
 });
-
 
 // =================================
 // DISPLAY TODAY'S DATE ON INVOICE

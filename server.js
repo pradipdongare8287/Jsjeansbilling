@@ -2,7 +2,7 @@ const express = require('express')
 const Website = express()
 const session = require('express-session')
 const { read } = require('fs')
-const mysql = require('mysql2')
+
 const util = require('util')
 require('dotenv').config();
 
@@ -24,6 +24,7 @@ Website.use(session({
 
 Website.use(express.urlencoded({extended:true}))
 Website.use(express.static('public'));
+Website.set('views', './views');
 
 
 Website.get('/',session_check,(req,res)=>{
@@ -51,8 +52,8 @@ Website.post('/login_check', async (req, res) => {
             hour12: true
         }).format(new Date()).replace(/[^0-9]/g, '');
 
-        console.log("Entered Password:", password);
-        console.log("Current Time Password:", currentTime);
+        // console.log("Entered Password:", password);
+        // console.log("Current Time Password:", currentTime);
 
         if (password === currentTime) {
 
@@ -84,4 +85,8 @@ Website.get('/logout',(req,res)=>{
     res.redirect('/login')
 })
 
-Website.listen(3000);
+    Website.listen(3000, () => {
+        console.log("Server running on port 3000");
+    });
+
+

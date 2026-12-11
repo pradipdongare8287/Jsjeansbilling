@@ -399,6 +399,26 @@ body {
     .payment-info {
         break-inside: avoid;
     }
+
+
+    /* Developer Information - Print Fix */
+
+    .invoice-footer {
+        margin-top: 8px !important;
+        padding-top: 6px !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .invoice-footer p:last-child {
+        font-size: 8px !important;
+        line-height: 1.2 !important;
+        margin: 4px 0 0 !important;
+        padding: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
 }
 
 .totals-box {
@@ -451,12 +471,47 @@ body {
     }
 }
 
+
 @media print {
+
     .totals-box {
         box-shadow: none;
         padding: 0;
+        overflow: visible !important;
+        width: 100%;
+        box-sizing: border-box;
     }
+
+    .billing-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        table-layout: fixed;
+        border-collapse: collapse;
+    }
+
+    .billing-table th,
+    .billing-table td {
+        padding: 4px 2px !important;
+        font-size: 8px !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+        box-sizing: border-box;
+    }
+
+    .billing-table tfoot td {
+        font-size: 9px !important;
+    }
+
+
+    
+
 }
+
+
+
+
 
 /* Mobile Responsive Design */
 @media screen and (max-width: 600px) {
@@ -837,3 +892,49 @@ body {
     cursor: pointer;
 }
 
+#rollPrintBtn{
+    cursor:pointer;
+}
+
+
+/* PRODUCT SIZE PRICE STOCK DESIGN */
+
+#sizePriceContainer {
+    width: 100%;
+    margin-bottom: 15px;
+}
+
+.size-price-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 12px;
+    align-items: center;
+}
+
+.size-price-row input {
+    width: 100%;
+    min-width: 0;
+    height: 46px;
+    padding: 10px 12px;
+    font-size: 15px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.size-price-row input:focus {
+    outline: none;
+    border-color: #0d6efd;
+    box-shadow: 0 0 4px rgba(13, 110, 253, 0.25);
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+    .size-price-row {
+        grid-template-columns: 1fr;
+        gap: 9px;
+    }
+}
