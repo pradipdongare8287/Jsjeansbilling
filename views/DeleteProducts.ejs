@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,155 +7,158 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Delete Products - JS JEANS</title>
+
     <style>
-    * {
-        box-sizing: border-box;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    body {
-        margin: 0;
-        padding: 25px;
-        background: #f1f4f9;
-        font-family: Arial, sans-serif;
-        color: #202938;
-    }
-
-    .delete-page {
-        max-width: 1000px;
-        margin: auto;
-    }
-
-    .page-header {
-        background: linear-gradient(135deg, #111827, #263b59);
-        color: white;
-        padding: 30px;
-        border-radius: 16px;
-        margin-bottom: 25px;
-        box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    }
-
-    .page-header h1 {
-        margin: 0 0 10px;
-        font-size: 28px;
-    }
-
-    .page-header p {
-        margin: 0;
-        color: #cbd5e1;
-        font-size: 14px;
-    }
-
-    .product-count {
-        display: inline-block;
-        margin-top: 18px;
-        background: rgba(255,255,255,0.15);
-        padding: 8px 14px;
-        border-radius: 30px;
-        font-size: 13px;
-    }
-
-    #savedProductsList {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 20px;
-    }
-
-    .saved-product-card {
-        background: white;
-        padding: 22px;
-        border-radius: 14px;
-        border: 1px solid #e5eaf1;
-        box-shadow: 0 5px 18px rgba(0,0,0,0.05);
-        transition: 0.25s;
-    }
-
-    .saved-product-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.09);
-    }
-
-    .saved-product-card h3 {
-        margin: 0 0 18px;
-        font-size: 19px;
-        color: #172338;
-        padding-bottom: 14px;
-        border-bottom: 1px solid #edf0f5;
-    }
-
-    .saved-size-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 11px 12px;
-        margin-bottom: 8px;
-        background: #f7f9fc;
-        border-radius: 8px;
-        font-size: 14px;
-    }
-
-    .saved-size-row span:last-child {
-        font-weight: bold;
-        color: #16834a;
-    }
-
-    .btn-danger {
-        width: 100%;
-        margin-top: 18px;
-        padding: 12px;
-        background: #fff0f0;
-        color: #dc2626;
-        border: 1px solid #fecaca;
-        border-radius: 9px;
-        font-size: 14px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-    .btn-danger:hover {
-        background: #dc2626;
-        color: white;
-    }
-
-    .back-btn {
-        display: inline-block;
-        margin-top: 25px;
-        padding: 12px 20px;
-        background: #172338;
-        color: white;
-        text-decoration: none;
-        border-radius: 9px;
-        font-size: 14px;
-        font-weight: bold;
-    }
-
-    .back-btn:hover {
-        background: #334b6b;
-    }
-
-    .empty-products {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 55px 20px;
-        background: white;
-        border-radius: 14px;
-        color: #64748b;
-    }
-
-    @media(max-width: 600px) {
         body {
-            padding: 14px;
+            margin: 0;
+            padding: 25px;
+            background: #f1f4f9;
+            font-family: Arial, sans-serif;
+            color: #202938;
+        }
+
+        .delete-page {
+            max-width: 1000px;
+            margin: auto;
         }
 
         .page-header {
-            padding: 22px;
+            background: linear-gradient(135deg, #111827, #263b59);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
         }
 
         .page-header h1 {
-            font-size: 23px;
+            margin: 0 0 10px;
+            font-size: 28px;
         }
-    }
-</style>
+
+        .page-header p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .product-count {
+            display: inline-block;
+            margin-top: 18px;
+            background: rgba(255,255,255,0.15);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+        }
+
+        #savedProductsList {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .saved-product-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            border: 1px solid #e5eaf1;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.05);
+            transition: 0.25s;
+        }
+
+        .saved-product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.09);
+        }
+
+        .saved-product-card h3 {
+            margin: 0 0 18px;
+            font-size: 19px;
+            color: #172338;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .saved-size-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 11px 12px;
+            margin-bottom: 8px;
+            background: #f7f9fc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .saved-size-row span:last-child {
+            font-weight: bold;
+            color: #16834a;
+        }
+
+        .btn-danger {
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            background: #fff0f0;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            color: white;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 20px;
+            background: #172338;
+            color: white;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #334b6b;
+        }
+
+        .empty-products {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 55px 20px;
+            background: white;
+            border-radius: 14px;
+            color: #64748b;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+
+            .page-header {
+                padding: 22px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -173,116 +177,348 @@
 
     </section>
 
-
     <script>
 
-const STORAGE_KEY = "jsJeansBillingData";
-
-function displayProducts() {
-
-    const savedProductsList = document.getElementById("savedProductsList");
-
-    savedProductsList.innerHTML = "";
-
-    const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-    const savedProducts = data && Array.isArray(data.products)
-        ? data.products
-        : [];
-
-    if (savedProducts.length === 0) {
-
-        savedProductsList.textContent = "No Products Available.";
-
-        return;
-
-    }
-
-    savedProducts.forEach(product => {
-
-        const card = document.createElement("div");
-
-        card.className = "saved-product-card";
-
-        const heading = document.createElement("h3");
-
-        heading.textContent = product.name;
-
-        card.appendChild(heading);
-
-        product.sizes.forEach(item => {
-
-            const row = document.createElement("div");
-
-            row.className = "saved-size-row";
-
-            const sizeText = document.createElement("span");
-
-            sizeText.textContent = "Size: " + item.size;
-
-            const priceText = document.createElement("span");
-
-            priceText.textContent = "Price: ₹" + Number(item.price).toFixed(2);
-
-            const stockText = document.createElement("span");
-
-            stockText.textContent = "Stock: " + (item.stock ?? 0);
-
-            row.appendChild(sizeText);
-
-            row.appendChild(priceText);
-
-            row.appendChild(stockText);
-
-            card.appendChild(row);
-
-        });
-
-        const deleteBtn = document.createElement("button");
-
-        deleteBtn.type = "button";
-
-        deleteBtn.textContent = "Delete Product";
-
-        deleteBtn.className = "btn btn-danger";
-
-        deleteBtn.addEventListener("click", function() {
-
-            
+        var STORAGE_KEY = "jsJeansBillingData";
 
 
-            const latestData = JSON.parse(
-                localStorage.getItem(STORAGE_KEY)
-            ) || {};
+        function displayProducts() {
 
-            latestData.products = (
-                Array.isArray(latestData.products)
-                    ? latestData.products
-                    : []
-            ).filter(p => p.id !== product.id);
+            const savedProductsList = document.getElementById("savedProductsList");
 
-            localStorage.setItem(
-                STORAGE_KEY,
-                JSON.stringify(latestData)
-            );
+            savedProductsList.innerHTML = "";
 
-            displayProducts();
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
 
-            
+            const savedProducts = Array.isArray(data.products)
+                ? data.products
+                : [];
 
-        });
+            if (savedProducts.length === 0) {
+                savedProductsList.textContent = "No Products Available.";
+                return;
+            }
 
-        card.appendChild(deleteBtn);
+            savedProducts.forEach((product, index) => {
 
-        savedProductsList.appendChild(card);
+                const card = document.createElement("div");
 
-    });
+                card.className = "saved-product-card";
 
-}
+                card.style.cssText = "padding:15px;margin-bottom:20px;border:1px solid #ddd;border-radius:10px;";
 
-displayProducts();
+                const heading = document.createElement("h3");
 
-</script>
+                heading.textContent = product.name;
+
+                card.appendChild(heading);
+
+
+                // DISPLAY SAVED SIZES
+
+                (product.sizes || []).forEach((item, sizeIndex) => {
+
+                    const row = document.createElement("div");
+
+                    row.className = "saved-size-row";
+
+                    const sizeText = document.createElement("span");
+                    sizeText.textContent = "Size: " + item.size;
+
+                    const priceText = document.createElement("span");
+                    priceText.textContent = "Price: ₹" + Number(item.price).toFixed(2);
+
+                    const stockText = document.createElement("span");
+                    stockText.textContent = "Stock: " + (item.stock ?? 0);
+
+                    row.appendChild(sizeText);
+                    row.appendChild(priceText);
+                    row.appendChild(stockText);
+
+
+                    // DELETE SPECIFIC SIZE BUTTON
+
+                    const deleteSizeBtn = document.createElement("button");
+
+                    deleteSizeBtn.textContent = "Delete";
+                    deleteSizeBtn.type = "button";
+
+                    deleteSizeBtn.style.cssText = `
+                        background:#dc2626;
+                        color:white;
+                        border:none;
+                        padding:7px 12px;
+                        border-radius:6px;
+                        cursor:pointer;
+                        font-weight:bold;
+                    `;
+
+                    deleteSizeBtn.addEventListener("click", function() {
+
+                        const latestData = JSON.parse(
+                            localStorage.getItem(STORAGE_KEY)
+                        ) || {};
+
+                        if (latestData.products[index]) {
+
+                            latestData.products[index].sizes.splice(sizeIndex, 1);
+
+                            localStorage.setItem(
+                                STORAGE_KEY,
+                                JSON.stringify(latestData)
+                            );
+
+                            displayProducts();
+                        }
+
+                    });
+
+                    row.appendChild(deleteSizeBtn);
+
+                    card.appendChild(row);
+
+                });
+
+
+                // DELETE COMPLETE PRODUCT BUTTON
+
+                const deleteBtn = document.createElement("button");
+
+                deleteBtn.type = "button";
+                deleteBtn.textContent = "Delete Product";
+                deleteBtn.className = "btn btn-danger";
+
+                deleteBtn.addEventListener("click", function() {
+
+                    if (!confirm("Are you sure you want to delete this product?")) {
+                        return;
+                    }
+
+                    const latestData = JSON.parse(
+                        localStorage.getItem(STORAGE_KEY)
+                    ) || {};
+
+                    if (Array.isArray(latestData.products)) {
+                        latestData.products.splice(index, 1);
+                    }
+
+                    localStorage.setItem(
+                        STORAGE_KEY,
+                        JSON.stringify(latestData)
+                    );
+
+                    displayProducts();
+
+                });
+
+                card.appendChild(deleteBtn);
+
+
+                // ADD SIZE FORM UNDER EACH PRODUCT
+
+                const addForm = document.createElement("form");
+
+                addForm.style.cssText = "margin-top:15px;padding:15px;background:#f5f7fa;border-radius:10px;border:1px solid #ddd;";
+
+                addForm.innerHTML = `
+
+                    <h3 style="margin-bottom:15px;">+ Add Size</h3>
+
+                    <div class="newSizeContainer">
+
+                        <div class="newSizeRow"
+                            style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+
+                            <input type="text" class="newProductSize"
+                                placeholder="Size"
+                                required
+                                style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                            <input type="number" class="newProductPrice"
+                                placeholder="Price ₹"
+                                min="0.01" step="0.01"
+                                required
+                                style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                            <input type="number" class="newProductStock"
+                                placeholder="Stock"
+                                min="0" step="1"
+                                required
+                                style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                        </div>
+
+                    </div>
+
+                    <button type="button" class="addNewSize"
+                        style="padding:9px 13px;background:#6c757d;color:white;border:0;border-radius:6px;cursor:pointer;">
+                        + Add Size
+                    </button>
+
+                    <button type="submit"
+                        style="display:block;width:100%;padding:11px;margin-top:12px;background:#198754;color:white;border:0;border-radius:7px;font-size:16px;cursor:pointer;">
+                        Save Size
+                    </button>
+
+                `;
+
+
+                // ADD MORE SIZE ROWS
+
+                const sizeContainer = addForm.querySelector(".newSizeContainer");
+
+                addForm.querySelector(".addNewSize").addEventListener("click", function() {
+
+                    const newRow = document.createElement("div");
+
+                    newRow.className = "newSizeRow";
+
+                    newRow.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;";
+
+                    newRow.innerHTML = `
+
+                        <input type="text" class="newProductSize"
+                            placeholder="Size"
+                            required
+                            style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                        <input type="number" class="newProductPrice"
+                            placeholder="Price ₹"
+                            min="0.01" step="0.01"
+                            required
+                            style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                        <input type="number" class="newProductStock"
+                            placeholder="Stock"
+                            min="0" step="1"
+                            required
+                            style="flex:1;min-width:80px;padding:10px;border:1px solid #ccc;border-radius:7px;">
+
+                    `;
+
+                    sizeContainer.appendChild(newRow);
+
+                });
+
+
+                // SAVE SIZE TO EXISTING PRODUCT
+
+                addForm.addEventListener("submit", function(e) {
+
+                    e.preventDefault();
+
+                    const latestData = JSON.parse(
+                        localStorage.getItem(STORAGE_KEY)
+                    ) || {};
+
+                    if (!Array.isArray(latestData.products) ||
+                        !latestData.products[index]) {
+
+                        alert("Product not found!");
+                        return;
+                    }
+
+                    const targetProduct = latestData.products[index];
+
+                    if (!Array.isArray(targetProduct.sizes)) {
+                        targetProduct.sizes = [];
+                    }
+
+                    let addedCount = 0;
+                    let duplicateCount = 0;
+
+                    addForm.querySelectorAll(".newSizeRow").forEach(row => {
+
+                        const size = row.querySelector(".newProductSize").value.trim();
+
+                        const price = Number(
+                            row.querySelector(".newProductPrice").value
+                        );
+
+                        const stock = Number(
+                            row.querySelector(".newProductStock").value
+                        );
+
+
+                        // CHECK DUPLICATE SIZE AND PRICE
+
+                        const alreadyExists = targetProduct.sizes.some(item =>
+
+                            String(item.size).trim().toLowerCase() === size.toLowerCase() &&
+                            Number(item.price) === price
+
+                        );
+
+                        if (alreadyExists) {
+
+                            duplicateCount++;
+
+                            return;
+                        }
+
+
+                        // ADD SIZE TO SAME PRODUCT
+
+                        targetProduct.sizes.push({
+
+                            size: size,
+                            price: price,
+                            stock: stock
+
+                        });
+
+                        addedCount++;
+
+                    });
+
+
+                    localStorage.setItem(
+                        STORAGE_KEY,
+                        JSON.stringify(latestData)
+                    );
+
+
+                    if (addedCount > 0 && duplicateCount > 0) {
+
+                        alert(
+                            addedCount + " Size Added Successfully!\n" +
+                            duplicateCount + " Duplicate Size and Price Skipped!"
+                        );
+
+                    } else if (addedCount > 0) {
+
+                        alert(addedCount + " Size Added Successfully!");
+
+                    } else if (duplicateCount > 0) {
+
+                        alert("This Size and Price already exists!");
+
+                    }
+
+
+                    if (addedCount > 0) {
+
+                        displayProducts();
+
+                    }
+
+                });
+
+
+                card.appendChild(addForm);
+
+                savedProductsList.appendChild(card);
+
+            });
+
+        }
+
+
+        displayProducts();
+
+    </script>
+
+    <script src="script.js"></script>
 
 </body>
 </html>

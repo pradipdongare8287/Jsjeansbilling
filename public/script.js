@@ -1248,7 +1248,7 @@ downloadExcelBtn.addEventListener("click", async function () {
             "Qty",
             "Stock After Order",
             "Total Amount",
-            "Bill Total"
+            "Total Customer Bill"
         ];
 
 
@@ -1621,11 +1621,24 @@ downloadExcelBtn.addEventListener("click", async function () {
         // FILTER - GRAND TOTAL EXCLUDED
         const filterEndRow = totalRow.number - 1;
 
-        worksheet.autoFilter = {
-            from: "A1",
-            to: "M" + filterEndRow
-        };
+            worksheet.autoFilter = {
+                from: {
+                    row: 1,
+                    column: 1
+                },
+                to: {
+                    row: filterEndRow,
+                    column: 13
+                }
+            };
 
+        // SHEET PASSWORD PROTECTION
+        await worksheet.protect("JS1313", {
+            autoFilter: true,
+            sort: true,
+            selectLockedCells: true,
+            selectUnlockedCells: true
+        });
 
         // FREEZE HEADER
         // worksheet.views = [
