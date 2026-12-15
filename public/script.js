@@ -999,37 +999,35 @@ downloadExcelBtn.addEventListener("click", async function () {
       String(today.getDate()).padStart(2, "0");
 
     // GET BILL DATE KEY
-    function getBillDateKey(rawDate) {
-      const value = String(rawDate || "");
+   function getBillDateKey(rawDate) {
+    const date = new Date(rawDate);
 
-      if (/^\d{4}-\d{2}-\d{2}/.test(value)) {
-        return value.substring(0, 10);
-      }
-
-      const match = value.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-
-      if (match) {
-        return (
-          match[3] +
-          "-" +
-          match[2].padStart(2, "0") +
-          "-" +
-          match[1].padStart(2, "0")
-        );
-      }
-
-      return "";
+    if (isNaN(date.getTime())) {
+        return "";
     }
+
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(date);
+
+    const getPart = (type) =>
+        parts.find(p => p.type === type)?.value || "";
+
+    return `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+}
 
     // CONVERT DATE TO IST EXCEL DATE
     function getExcelDate(rawDate) {
-      const date = new Date(rawDate);
+    const date = new Date(rawDate);
 
-      if (isNaN(date.getTime())) {
+    if (isNaN(date.getTime())) {
         return "";
-      }
+    }
 
-      const parts = new Intl.DateTimeFormat("en-US", {
+    const parts = new Intl.DateTimeFormat("en-US", {
         timeZone: "Asia/Kolkata",
         year: "numeric",
         month: "2-digit",
@@ -1037,21 +1035,21 @@ downloadExcelBtn.addEventListener("click", async function () {
         hour: "2-digit",
         minute: "2-digit",
         second: "2-digit",
-        hourCycle: "h23",
-      }).formatToParts(date);
+        hourCycle: "h23"
+    }).formatToParts(date);
 
-      const getPart = (type) =>
-        Number(parts.find((p) => p.type === type)?.value || 0);
+    const getPart = (type) =>
+        Number(parts.find(p => p.type === type)?.value || 0);
 
-      return new Date(
+    return new Date(Date.UTC(
         getPart("year"),
         getPart("month") - 1,
         getPart("day"),
         getPart("hour"),
         getPart("minute"),
-        getPart("second"),
-      );
-    }
+        getPart("second")
+    ));
+}
 
     // TODAY'S BILLS
     const todayBills = billHistory.filter(
@@ -1302,7 +1300,7 @@ downloadExcelBtn.addEventListener("click", async function () {
         });
 
         // DATE FORMAT
-        row.getCell(2).numFmt = "dd-mm-yyyy hh:mm AM/PM";
+        row.getCell(2).numFmt = "dd-mm-yyyy hh:mm:ss AM/PM";
       });
 
       const billEndRow = worksheet.rowCount;
