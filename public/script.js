@@ -841,12 +841,31 @@ function saveCurrentBill() {
   return true;
 }
 
+
 // MANUAL SAVE BUTTON
 saveBillBtn.addEventListener("click", function () {
   if (saveCurrentBill()) {
     alert("Bill saved successfully!");
+
+    // START NEW BILL
+    billProducts = [];
+
+    currentBillNumber = "BILL-" + Date.now();
+
+    savedBillSignature = "";
+
+    // RESET PAYMENT DETAILS
+    cashAmountInput.value = "0";
+    paymentMode.value = "";
+
+    // SAVE AND REFRESH
+    saveData();
+    displayBill();
+
+    calculateSplitPayment();
   }
 });
+
 
 // // =====================VALIDATION PAYMENT STAUS===========================
 
