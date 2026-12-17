@@ -1409,29 +1409,20 @@ downloadExcelBtn.addEventListener("click", async function () {
       totalRow.getCell(col).numFmt = "₹#,##0.00";
     });
 
+   // FILTER - GRAND TOTAL EXCLUDED
+    const filterEndRow = totalRow.number - 1;
 
-  // FILTER - GRAND TOTAL EXCLUDED
-const filterEndRow = totalRow.number - 1;
+    worksheet.autoFilter = `A1:M${filterEndRow}`;
 
-worksheet.autoFilter = {
-    from: {
-        row: 1,
-        column: 1
-    },
-    to: {
-        row: filterEndRow,
-        column: 13
-    }
-};
-
-// TEMPORARY: PASSWORD PROTECTION DISABLED FOR TESTING
-// await worksheet.protect("JS1313", {
-//     autoFilter: true,
-//     sort: true,
-//     selectLockedCells: true,
-//     selectUnlockedCells: true
-// });
-
+    // SHEET PASSWORD PROTECTION
+    await worksheet.protect("JS1313", {
+        autoFilter: true,
+        sort: true,
+        selectLockedCells: true,
+        selectUnlockedCells: true,
+         spinCount: 1000
+    });
+    console.log("SHEET PROTECTION:", worksheet.sheetProtection);
     // FREEZE HEADER
     // worksheet.views = [
     //     {
@@ -1442,6 +1433,8 @@ worksheet.autoFilter = {
 
     // DOWNLOAD EXCEL
     const buffer = await workbook.xlsx.writeBuffer();
+
+console.log("EXCEL BUFFER SIZE:", buffer.byteLength);
 
     const blob = new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
