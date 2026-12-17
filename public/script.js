@@ -623,6 +623,8 @@ document.getElementById("printBtn").addEventListener("click", function () {
     // RESET PAYMENT MODE
     document.getElementById("paymentMode").value = "";
 
+
+
     // SAVE AND REFRESH
     saveData();
 
@@ -662,6 +664,7 @@ document.getElementById("rollPrintBtn").addEventListener("click", function () {
           savedBillSignature = "";
 
           document.getElementById("paymentMode").value = "";
+          document.getElementById("customerMobile").value = "";
 
           saveData();
           displayBill();
@@ -704,7 +707,7 @@ document.getElementById("resetBtn").addEventListener("click", function () {
 
     cashAmountInput.value = "0";
     paymentMode.value = "";
-
+    document.getElementById("customerMobile").value = "";
     calculateSplitPayment();
   }
 });
@@ -807,6 +810,8 @@ function saveCurrentBill() {
 
     billDate: new Date().toISOString(),
 
+    customerMobile: document.getElementById("customerMobile").value.trim(),
+
     products: JSON.parse(JSON.stringify(billProductsWithStock)),
 
     total: total,
@@ -857,6 +862,7 @@ saveBillBtn.addEventListener("click", function () {
     // RESET PAYMENT DETAILS
     cashAmountInput.value = "0";
     paymentMode.value = "";
+     document.getElementById("customerMobile").value = "";
 
     // SAVE AND REFRESH
     saveData();
@@ -1105,6 +1111,8 @@ downloadExcelBtn.addEventListener("click", async function () {
       "Stock After Order",
       "Total Amount",
       "Total Customer Bill",
+      "Total Customer Bill",
+      "Customer Mobile"
     ];
 
     // COLUMN WIDTH
@@ -1122,6 +1130,8 @@ downloadExcelBtn.addEventListener("click", async function () {
       { width: 19 },
       { width: 17 },
       { width: 17 },
+      { width: 17 },
+      { width: 18 },
     ];
 
     // HEADER ROW
@@ -1156,6 +1166,7 @@ downloadExcelBtn.addEventListener("click", async function () {
         },
       };
     });
+
 
     // BILL COLORS
     const billColors = ["FFE8F1FF", "FFE8F5E9", "FFFFF4D6"];
@@ -1225,6 +1236,10 @@ downloadExcelBtn.addEventListener("click", async function () {
           amount,
 
           index === 0 ? billTotal : "",
+
+          index === 0 ? billTotal : "",
+
+          index === 0 ? bill.customerMobile || "" : "",
         ]);
 
         row.height = 23;
@@ -1333,7 +1348,7 @@ downloadExcelBtn.addEventListener("click", async function () {
 
       // BILL END BORDER
       if (products.length > 0) {
-        for (let col = 1; col <= 13; col++) {
+        for (let col = 1; col <= 14; col++) {
           worksheet.getRow(billEndRow).getCell(col).border = {
             bottom: {
               style: "medium",
@@ -1344,7 +1359,7 @@ downloadExcelBtn.addEventListener("click", async function () {
       }
 
       // ONLY ONE SMALL EMPTY ROW AFTER EACH BILL
-      const blankRow = worksheet.addRow(new Array(13).fill(null));
+      const blankRow = worksheet.addRow(new Array(14).fill(null));
 
       blankRow.height = 9;
 
@@ -1368,6 +1383,7 @@ downloadExcelBtn.addEventListener("click", async function () {
       "",
       totalCollectAmount,
       totalCollectAmount,
+      "",
     ]);
 
     totalRow.height = 32;
