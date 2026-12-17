@@ -1409,27 +1409,28 @@ downloadExcelBtn.addEventListener("click", async function () {
       totalRow.getCell(col).numFmt = "₹#,##0.00";
     });
 
-    // FILTER - GRAND TOTAL EXCLUDED
-    const filterEndRow = totalRow.number - 1;
 
-    worksheet.autoFilter = {
-      from: {
+  // FILTER - GRAND TOTAL EXCLUDED
+const filterEndRow = totalRow.number - 1;
+
+worksheet.autoFilter = {
+    from: {
         row: 1,
-        column: 1,
-      },
-      to: {
+        column: 1
+    },
+    to: {
         row: filterEndRow,
-        column: 13,
-      },
-    };
+        column: 13
+    }
+};
 
-    // SHEET PASSWORD PROTECTION
-    await worksheet.protect("JS1313", {
-      autoFilter: true,
-      sort: true,
-      selectLockedCells: true,
-      selectUnlockedCells: true,
-    });
+// TEMPORARY: PASSWORD PROTECTION DISABLED FOR TESTING
+// await worksheet.protect("JS1313", {
+//     autoFilter: true,
+//     sort: true,
+//     selectLockedCells: true,
+//     selectUnlockedCells: true
+// });
 
     // FREEZE HEADER
     // worksheet.views = [
